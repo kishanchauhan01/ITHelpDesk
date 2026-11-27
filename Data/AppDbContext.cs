@@ -58,7 +58,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.Property(r => r.RevokedReason).HasMaxLength(100);
             entity.Property(r => r.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
 
-            entity.HasIndex(r => r.TokenHash);
+            entity.HasIndex(r => r.TokenHash).IsUnique();
             entity.HasIndex(r => r.UserId).HasFilter("[RevokedAt] IS NULL");
 
             entity.HasOne(r => r.User)
