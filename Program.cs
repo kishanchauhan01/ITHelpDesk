@@ -1,14 +1,13 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.IdentityModel.Tokens;
 using StackExchange.Redis;
 using TicketManagement.Data;
 using TicketManagement.DTOs.Common;
+using TicketManagement.Services;
 
 var devEnvPath = Path.Combine(Directory.GetCurrentDirectory(), ".env.development");
 if (File.Exists(devEnvPath))
@@ -22,6 +21,15 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+
+var redisConnection = builder.Configuration.GetConnectionString("redis")
+    ?? throw new InvalidOperationException("ConnectionStrings:Redis is not configured.");
+builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
+    ConnectionMultiplexer.Connect(redisConnection));
+
+builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
