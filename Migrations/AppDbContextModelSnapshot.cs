@@ -115,6 +115,37 @@ namespace TicketManagement.Migrations
                     b.ToTable("RefreshTokens");
                 });
 
+            modelBuilder.Entity("TicketManagement.Models.SystemConfig", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<Guid?>("UpdatedById")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.HasKey("Key");
+
+                    b.HasIndex("UpdatedById");
+
+                    b.ToTable("SystemConfigs");
+                });
+
             modelBuilder.Entity("TicketManagement.Models.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -184,6 +215,16 @@ namespace TicketManagement.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("TicketManagement.Models.SystemConfig", b =>
+                {
+                    b.HasOne("TicketManagement.Models.User", "UpdatedBy")
+                        .WithMany()
+                        .HasForeignKey("UpdatedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("UpdatedBy");
                 });
 
             modelBuilder.Entity("TicketManagement.Models.User", b =>

@@ -10,6 +10,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Department> Departments => Set<Department>();
     public DbSet<User> Users => Set<User>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<SystemConfig> SystemConfigs => Set<SystemConfig>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -67,6 +68,19 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
+        // SystemConfigs table
+        modelBuilder.Entity<SystemConfig>(entity =>
+        {
+            entity.HasKey(c => c.Key);
+            entity.Property(c => c.Key).HasMaxLength(100).IsUnicode(false);
+            entity.Property(c => c.Value).HasMaxLength(255).IsRequired();
+            entity.Property(c => c.Description).HasMaxLength(300);
+            entity.Property(c => c.UpdatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
 
+            entity.HasOne(c => c.UpdatedBy)
+                .WithMany()
+                .HasForeignKey(c => c.UpdatedById)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
     }
 }

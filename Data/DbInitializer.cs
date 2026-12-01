@@ -42,6 +42,18 @@ public class DbInitializer
 
             await context.SaveChangesAsync();
         }
+
+        if (!await context.SystemConfigs.AnyAsync(c => c.Key == "MaxActiveTicketsPerAgent"))
+        {
+            context.SystemConfigs.Add(new SystemConfig
+            {
+                Key = "MaxActiveTicketsPerAgent",
+                Value = "3",
+                Description = "Maximum concurrent active tickets (Assigned + InProgress) allowed per Support member"
+            });
+
+            await context.SaveChangesAsync();
+        }
     }
 
 }
