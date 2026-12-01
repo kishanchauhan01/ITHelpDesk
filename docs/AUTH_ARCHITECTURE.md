@@ -2,16 +2,6 @@
 
 This document explains **why** our authentication system combines **JWT Access Tokens + SQL Server Refresh Tokens + Redis**, tells the complete story from a **user and security perspective**, and analyzes how the system behaves at **10 million (10M) users** scale.
 
----
-
-## 1. Quick Answer (For Technical Reviews / Interviews)
-
-> **Why do we use Redis if we already have JWT and SQL Server?**
->
-> 1. **JWTs are stateless, so you cannot "un-sign" one when a user logs out.** Without a server-side check, a logged-out Access Token remains valid until it expires (up to 30 minutes).
-> 2. **Every protected API request checks revocation.** Checking SQL Server on *every single API call* would hammer the relational database with tens of thousands of extra `SELECT` queries per second.
-> 3. **Redis acts as a tiny, ultra-fast, auto-expiring blacklist** (`revoked:jti:{jti}`). It only stores tokens that were **explicitly logged out before their 30-minute expiry**, answers in sub-millisecond memory lookups (`O(1)`), and automatically deletes expired keys via **TTL** with zero manual cleanup.
-
 ### Comparison of Approaches
 
 | Approach | Instant Logout? | DB Load on Every API Call | Scales to 10M Users? |
